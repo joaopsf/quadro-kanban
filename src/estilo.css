@@ -1,0 +1,192 @@
+/* Identidade: tinta azul-marinho no topo, papel claro com pontilhado de quadro branco e brasa
+   (laranja) como cor de "está acontecendo algo": marcador de onde cai, coluna alvo, cartão pego. */
+:root {
+  --fundo: #ecede6;
+  --pontos: #d3d5cb;
+  --papel: #ffffff;
+  --coluna: #f5f5f0;
+  --tinta: #14213d;
+  --texto: #1a1f29;
+  --texto-2: #535b68;
+  --texto-3: #747b86;
+  --linha: #dcded5;
+  --linha-forte: #c3c6bb;
+  --brasa: #ef5a2f;
+  --brasa-forte: #c8431c;
+  --brasa-suave: #fde3d9;
+  --foco: #2459d6;
+  --ok: #1d7a45;
+  --ok-suave: #ddf3e6;
+  --aviso: #c98a12;
+  --aviso-texto: #8a5a00;
+  --aviso-suave: #fcf1d8;
+  --perigo: #b42318;
+  --perigo-suave: #fde5e1;
+  --raio: 14px;
+  --sombra: 0 12px 32px rgb(20 33 61 / 0.16), 0 2px 6px rgb(20 33 61 / 0.08);
+  --sombra-leve: 0 3px 10px rgb(20 33 61 / 0.08);
+  --mono: ui-monospace, 'Cascadia Mono', Consolas, monospace;
+  --margem: clamp(0.75rem, 2.5vw, 1.75rem);
+  --largura-coluna: min(19rem, 84vw);
+  color-scheme: light;
+}
+
+/* Tela grande: colunas crescem pra usar o espaço, em vez de deixar um vazio à direita. */
+@media (min-width: 1500px) {
+  :root {
+    --largura-coluna: calc((100vw - 2 * var(--margem) - 3 * 0.85rem) / 4);
+  }
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  font:
+    16px/1.5 'Inter',
+    system-ui,
+    -apple-system,
+    'Segoe UI',
+    Roboto,
+    sans-serif;
+  color: var(--texto);
+  background-color: var(--fundo);
+  background-image: radial-gradient(var(--pontos) 1px, transparent 1.2px);
+  background-size: 18px 18px;
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+:focus-visible {
+  outline: 3px solid var(--foco);
+  outline-offset: 2px;
+}
+
+/* Enquanto arrasta: mãozinha fechada em tudo e nada de selecionar texto. */
+body.arrastando,
+body.arrastando * {
+  cursor: grabbing !important;
+  user-select: none !important;
+  -webkit-user-select: none !important;
+}
+
+/* Cópia do cartão que segue o ponteiro (criada pelo usarArrastoPonteiro). */
+.fantasma {
+  z-index: 100;
+  pointer-events: none;
+  box-shadow: 0 18px 40px rgb(20 33 61 / 0.28) !important;
+  border-color: var(--brasa) !important;
+  will-change: transform;
+  opacity: 0.97;
+}
+
+.so-leitor {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.pular {
+  position: absolute;
+  left: 0.5rem;
+  top: -3rem;
+  z-index: 200;
+  padding: 0.5rem 0.9rem;
+  background: var(--papel);
+  color: var(--tinta);
+  border-radius: 8px;
+  font-weight: 700;
+}
+.pular:focus {
+  top: 0.5rem;
+}
+
+.botao {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 2.5rem;
+  padding: 0 1rem;
+  border-radius: 10px;
+  border: 1px solid var(--linha-forte);
+  background: var(--papel);
+  color: var(--texto);
+  font-weight: 650;
+  font-size: 0.88rem;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.botao:hover:not(:disabled) {
+  border-color: var(--tinta);
+}
+.botao:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.botao.primario {
+  background: var(--tinta);
+  border-color: var(--tinta);
+  color: #fff;
+}
+.botao.primario:hover:not(:disabled) {
+  background: #1f3160;
+}
+.botao.perigo {
+  color: var(--perigo);
+  border-color: color-mix(in srgb, var(--perigo) 35%, white);
+}
+.botao.perigo:hover {
+  background: var(--perigo-suave);
+  border-color: var(--perigo);
+}
+.botao.fantasma-btn {
+  border-color: transparent;
+  background: none;
+}
+.botao.fantasma-btn:hover {
+  background: var(--coluna);
+  border-color: transparent;
+}
+.botao.fino {
+  min-height: 2.5rem;
+  padding: 0 0.75rem;
+  font-size: 0.83rem;
+}
+.botao.quadrado {
+  width: 2.5rem;
+  padding: 0;
+}
+
+@media (max-width: 640px) {
+  .rotulo-encolhe {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+  .botao.fino:has(.rotulo-encolhe) {
+    width: 2.5rem;
+    padding: 0;
+  }
+}
